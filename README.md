@@ -2,6 +2,8 @@
 
 Instantly kill processes hogging your local development ports. Zero config, cross-platform CLI.
 
+![portkill demo](demo.png)
+
 ## Why use this?
 You know the pain: `Error: listen EADDRINUSE: address already in use :::3000`. 
 
