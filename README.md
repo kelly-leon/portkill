@@ -1,0 +1,20 @@
+# portkill
+
+Instantly kill processes hogging your local development ports. Zero config, cross-platform CLI.
+
+## Why use this?
+You know the pain: `Error: listen EADDRINUSE: address already in use :::3000`. 
+
+Instead of Googling how to find the PID, opening Task Manager, or running `lsof` and `kill` manually, just run:
+
+    portkill 3000
+
+## Install
+    go install github.com/kelly-leon/portkill@latest
+
+## Usage
+    portkill 3000     # Kills whatever is running on port 3000
+    portkill --list   # Shows active ports (WIP)
+
+## License
+MIT
