@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os/exec"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -52,7 +53,8 @@ func ListPorts() error {
 		return fmt.Errorf("failed to parse tasklist output: %w", err)
 	}
 
-	var processes []Process
+	processByPort := make(map[int]Process)
+	ipv4ByPort := make(map[int]bool)
 	for _, line := range strings.Split(string(netstatOutput), "\n") {
 		fields := strings.Fields(line)
 		if len(fields) < 5 || fields[3] != "LISTENING" {
@@ -60,6 +62,9 @@ func ListPorts() error {
 		}
 		port, err := endpointPort(fields[1])
 		if err != nil {
+			continue
+		}
+		if port < 1000 {
 			continue
 		}
 		pid, err := strconv.Atoi(fields[len(fields)-1])
@@ -70,9 +75,21 @@ func ListPorts() error {
 		if name == "" {
 			name = "Unknown"
 		}
-		processes = append(processes, Process{Port: port, PID: pid, Name: name})
+		isIPv4 := !strings.HasPrefix(fields[1], "[")
+		_, exists := processByPort[port]
+		if !exists || (isIPv4 && !ipv4ByPort[port]) {
+			processByPort[port] = Process{Port: port, PID: pid, Name: name}
+			ipv4ByPort[port] = isIPv4
+		}
 	}
 
+	processes := make([]Process, 0, len(processByPort))
+	for _, process := range processByPort {
+		processes = append(processes, process)
+	}
+	sort.Slice(processes, func(i, j int) bool {
+		return processes[i].Port < processes[j].Port
+	})
 	printPorts(processes)
 	return nil
 }
