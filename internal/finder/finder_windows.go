@@ -64,7 +64,7 @@ func ListPorts() error {
 		if err != nil {
 			continue
 		}
-		if port < 1000 {
+		if port < 1000 || port >= 49152 {
 			continue
 		}
 		pid, err := strconv.Atoi(fields[len(fields)-1])
@@ -74,6 +74,9 @@ func ListPorts() error {
 		name := processNames[pid]
 		if name == "" {
 			name = "Unknown"
+		}
+		if name == "System" || name == "svchost.exe" || name == "lsass.exe" {
+			continue
 		}
 		isIPv4 := !strings.HasPrefix(fields[1], "[")
 		_, exists := processByPort[port]
