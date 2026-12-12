@@ -1,0 +1,10 @@
+# Binaries
+portkill
+portkill.exe
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code
+.vscode/
